@@ -1,0 +1,729 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>نظام QR الديناميكي</title>
+<link href="https://fonts.googleapis.com/css2?family=Cairo:wght@300;400;600;700;900&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --bg: #0d0d1a;
+    --card: #13132a;
+    --card2: #1a1a35;
+    --accent: #6c63ff;
+    --accent2: #ff6584;
+    --gold: #ffd700;
+    --text: #e8e8f0;
+    --muted: #7070a0;
+    --border: #2a2a50;
+    --success: #00d4aa;
+    --radius: 16px;
+  }
+
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+
+  body {
+    font-family: 'Cairo', sans-serif;
+    background: var(--bg);
+    color: var(--text);
+    min-height: 100vh;
+    background-image: 
+      radial-gradient(ellipse at 20% 20%, rgba(108,99,255,0.08) 0%, transparent 60%),
+      radial-gradient(ellipse at 80% 80%, rgba(255,101,132,0.06) 0%, transparent 60%);
+  }
+
+  header {
+    text-align: center;
+    padding: 50px 20px 30px;
+    position: relative;
+  }
+
+  .logo-badge {
+    display: inline-flex;
+    align-items: center;
+    gap: 10px;
+    background: linear-gradient(135deg, var(--accent), var(--accent2));
+    padding: 8px 20px;
+    border-radius: 50px;
+    font-size: 12px;
+    font-weight: 700;
+    letter-spacing: 2px;
+    text-transform: uppercase;
+    margin-bottom: 20px;
+  }
+
+  h1 {
+    font-size: clamp(28px, 5vw, 52px);
+    font-weight: 900;
+    background: linear-gradient(135deg, #fff 30%, var(--accent));
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+    background-clip: text;
+    line-height: 1.2;
+    margin-bottom: 12px;
+  }
+
+  .subtitle {
+    color: var(--muted);
+    font-size: 16px;
+    max-width: 500px;
+    margin: 0 auto;
+    line-height: 1.8;
+  }
+
+  .container { max-width: 1100px; margin: 0 auto; padding: 0 20px 60px; }
+
+  /* HOW IT WORKS */
+  .how-it-works {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 16px;
+    margin-bottom: 40px;
+  }
+
+  .step {
+    background: var(--card);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    padding: 24px;
+    text-align: center;
+    position: relative;
+    overflow: hidden;
+  }
+
+  .step::before {
+    content: '';
+    position: absolute;
+    top: 0; left: 0; right: 0;
+    height: 3px;
+    background: linear-gradient(90deg, var(--accent), var(--accent2));
+  }
+
+  .step-num {
+    width: 44px; height: 44px;
+    border-radius: 50%;
+    background: linear-gradient(135deg, var(--accent), var(--accent2));
+    display: flex; align-items: center; justify-content: center;
+    font-weight: 900; font-size: 18px;
+    margin: 0 auto 14px;
+  }
+
+  .step h3 { font-size: 14px; font-weight: 700; margin-bottom: 6px; }
+  .step p { font-size: 12px; color: var(--muted); line-height: 1.7; }
+
+  /* MAIN GRID */
+  .main-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 24px;
+    margin-bottom: 40px;
+  }
+
+  .card {
+    background: var(--card);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    padding: 28px;
+  }
+
+  .card-title {
+    font-size: 18px;
+    font-weight: 700;
+    margin-bottom: 20px;
+    display: flex;
+    align-items: center;
+    gap: 10px;
+  }
+
+  .card-title .icon {
+    width: 36px; height: 36px;
+    border-radius: 10px;
+    display: flex; align-items: center; justify-content: center;
+    font-size: 18px;
+  }
+
+  .icon-purple { background: rgba(108,99,255,0.2); }
+  .icon-pink { background: rgba(255,101,132,0.2); }
+  .icon-gold { background: rgba(255,215,0,0.15); }
+
+  /* FORM ELEMENTS */
+  label { display: block; font-size: 13px; color: var(--muted); margin-bottom: 8px; font-weight: 600; }
+
+  input[type="text"], input[type="number"] {
+    width: 100%;
+    background: var(--card2);
+    border: 1.5px solid var(--border);
+    border-radius: 10px;
+    padding: 12px 16px;
+    color: var(--text);
+    font-family: 'Cairo', sans-serif;
+    font-size: 14px;
+    transition: border-color 0.2s;
+    margin-bottom: 16px;
+    direction: ltr;
+  }
+
+  input[type="text"]:focus, input[type="number"]:focus {
+    outline: none;
+    border-color: var(--accent);
+  }
+
+  .slot-select {
+    width: 100%;
+    background: var(--card2);
+    border: 1.5px solid var(--border);
+    border-radius: 10px;
+    padding: 12px 16px;
+    color: var(--text);
+    font-family: 'Cairo', sans-serif;
+    font-size: 14px;
+    margin-bottom: 16px;
+    cursor: pointer;
+    appearance: none;
+  }
+
+  .slot-select:focus { outline: none; border-color: var(--accent); }
+
+  .btn {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+    padding: 12px 24px;
+    border: none;
+    border-radius: 10px;
+    font-family: 'Cairo', sans-serif;
+    font-size: 14px;
+    font-weight: 700;
+    cursor: pointer;
+    transition: all 0.2s;
+    width: 100%;
+  }
+
+  .btn-primary {
+    background: linear-gradient(135deg, var(--accent), #8b7fff);
+    color: white;
+  }
+  .btn-primary:hover { transform: translateY(-2px); box-shadow: 0 8px 25px rgba(108,99,255,0.35); }
+
+  .btn-success {
+    background: linear-gradient(135deg, var(--success), #00b894);
+    color: #0d0d1a;
+  }
+  .btn-success:hover { transform: translateY(-2px); box-shadow: 0 8px 25px rgba(0,212,170,0.35); }
+
+  .btn-gold {
+    background: linear-gradient(135deg, var(--gold), #ffb347);
+    color: #0d0d1a;
+  }
+  .btn-gold:hover { transform: translateY(-2px); box-shadow: 0 8px 25px rgba(255,215,0,0.3); }
+
+  .btn-sm {
+    padding: 8px 14px;
+    font-size: 12px;
+    width: auto;
+    border-radius: 8px;
+  }
+
+  /* UPLOAD ZONE */
+  .upload-zone {
+    border: 2px dashed var(--border);
+    border-radius: 12px;
+    padding: 30px 20px;
+    text-align: center;
+    cursor: pointer;
+    transition: all 0.3s;
+    margin-bottom: 16px;
+    position: relative;
+    overflow: hidden;
+  }
+
+  .upload-zone:hover, .upload-zone.drag { 
+    border-color: var(--accent); 
+    background: rgba(108,99,255,0.05);
+  }
+
+  .upload-zone input { 
+    position: absolute; inset: 0; 
+    opacity: 0; cursor: pointer; width: 100%; height: 100%;
+  }
+
+  .upload-icon { font-size: 36px; margin-bottom: 10px; }
+  .upload-zone p { font-size: 14px; color: var(--muted); }
+  .upload-zone .file-name { color: var(--success); font-weight: 700; margin-top: 6px; }
+
+  /* QR DISPLAY */
+  .qr-display {
+    text-align: center;
+    padding: 20px;
+  }
+
+  .qr-frame {
+    display: inline-block;
+    background: white;
+    border-radius: 16px;
+    padding: 16px;
+    margin-bottom: 16px;
+    box-shadow: 0 0 40px rgba(108,99,255,0.2);
+    position: relative;
+  }
+
+  .qr-frame img { display: block; width: 200px; height: 200px; }
+
+  .qr-badge {
+    position: absolute;
+    bottom: -10px; left: 50%; transform: translateX(-50%);
+    background: linear-gradient(135deg, var(--accent), var(--accent2));
+    color: white;
+    font-size: 10px;
+    font-weight: 700;
+    padding: 3px 12px;
+    border-radius: 20px;
+    white-space: nowrap;
+  }
+
+  .qr-url {
+    background: var(--card2);
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    padding: 10px 14px;
+    font-size: 11px;
+    color: var(--muted);
+    direction: ltr;
+    word-break: break-all;
+    margin: 16px 0 12px;
+    text-align: left;
+  }
+
+  .qr-empty {
+    padding: 40px 20px;
+    text-align: center;
+    color: var(--muted);
+    font-size: 14px;
+  }
+
+  .qr-empty .big-icon { font-size: 60px; margin-bottom: 12px; opacity: 0.3; }
+
+  /* SLOTS TABLE */
+  .slots-section { margin-top: 10px; }
+
+  .slots-title {
+    font-size: 18px;
+    font-weight: 700;
+    margin-bottom: 20px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+  }
+
+  .slots-grid { display: flex; flex-direction: column; gap: 12px; }
+
+  .slot-card {
+    background: var(--card);
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    padding: 18px 22px;
+    display: flex;
+    align-items: center;
+    gap: 16px;
+    transition: border-color 0.2s;
+  }
+
+  .slot-card:hover { border-color: var(--accent); }
+
+  .slot-qr-thumb {
+    width: 60px; height: 60px;
+    background: white;
+    border-radius: 8px;
+    padding: 4px;
+    flex-shrink: 0;
+  }
+
+  .slot-qr-thumb img { width: 100%; height: 100%; }
+
+  .slot-info { flex: 1; min-width: 0; }
+  .slot-name { font-weight: 700; font-size: 15px; margin-bottom: 4px; }
+  .slot-file { font-size: 12px; color: var(--muted); }
+  .slot-updated { font-size: 11px; color: var(--muted); margin-top: 2px; }
+
+  .slot-actions { display: flex; gap: 8px; flex-wrap: wrap; }
+
+  .badge {
+    display: inline-flex;
+    align-items: center;
+    gap: 4px;
+    padding: 3px 10px;
+    border-radius: 20px;
+    font-size: 11px;
+    font-weight: 700;
+  }
+
+  .badge-active { background: rgba(0,212,170,0.15); color: var(--success); }
+  .badge-empty { background: rgba(255,101,132,0.15); color: var(--accent2); }
+
+  .btn-danger {
+    background: rgba(255,101,132,0.15);
+    color: var(--accent2);
+    border: 1px solid rgba(255,101,132,0.3);
+  }
+  .btn-danger:hover { background: rgba(255,101,132,0.25); }
+
+  .btn-outline {
+    background: rgba(108,99,255,0.1);
+    color: var(--accent);
+    border: 1px solid rgba(108,99,255,0.3);
+  }
+  .btn-outline:hover { background: rgba(108,99,255,0.2); }
+
+  /* TOAST */
+  .toast {
+    position: fixed;
+    bottom: 30px; left: 50%; transform: translateX(-50%) translateY(100px);
+    background: var(--card);
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    padding: 14px 24px;
+    font-size: 14px;
+    font-weight: 600;
+    transition: transform 0.4s cubic-bezier(0.34, 1.56, 0.64, 1);
+    z-index: 999;
+    white-space: nowrap;
+    display: flex;
+    align-items: center;
+    gap: 10px;
+  }
+
+  .toast.show { transform: translateX(-50%) translateY(0); }
+  .toast.success { border-color: var(--success); color: var(--success); }
+  .toast.error { border-color: var(--accent2); color: var(--accent2); }
+
+  /* NEW SLOT */
+  .add-slot-btn {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    background: transparent;
+    border: 2px dashed var(--border);
+    border-radius: 12px;
+    padding: 16px 22px;
+    color: var(--muted);
+    font-family: 'Cairo', sans-serif;
+    font-size: 14px;
+    cursor: pointer;
+    width: 100%;
+    transition: all 0.2s;
+    font-weight: 600;
+  }
+  .add-slot-btn:hover { border-color: var(--accent); color: var(--accent); }
+
+  @media (max-width: 700px) {
+    .main-grid { grid-template-columns: 1fr; }
+    .how-it-works { grid-template-columns: 1fr; }
+  }
+</style>
+</head>
+<body>
+
+<header>
+  <div class="logo-badge">⚡ QR ديناميكي</div>
+  <h1>باركود ثابت، محتوى متغير</h1>
+  <p class="subtitle">أنشئ QR Code مرة واحدة — غيّر الـ PDF في أي وقت والباركود يفضل نفسه</p>
+</header>
+
+<div class="container">
+
+  <!-- HOW IT WORKS -->
+  <div class="how-it-works">
+    <div class="step">
+      <div class="step-num">١</div>
+      <h3>اختر اسم للباركود</h3>
+      <p>كل باركود ليه اسم ثابت مثل "menu" أو "brochure"</p>
+    </div>
+    <div class="step">
+      <div class="step-num">٢</div>
+      <h3>ولّد الباركود</h3>
+      <p>الباركود يتولد مرة واحدة بس — اطبعه وانشره</p>
+    </div>
+    <div class="step">
+      <div class="step-num">٣</div>
+      <h3>غيّر الـ PDF متى تريد</h3>
+      <p>ارفع PDF جديد تحت نفس الاسم — الباركود يفضل ثابت</p>
+    </div>
+  </div>
+
+  <!-- MAIN GRID -->
+  <div class="main-grid">
+
+    <!-- LEFT: UPLOAD & GENERATE -->
+    <div>
+      <!-- Create QR -->
+      <div class="card" style="margin-bottom:20px">
+        <div class="card-title">
+          <span class="icon icon-purple">⚡</span>
+          إنشاء باركود جديد
+        </div>
+
+        <label>اسم الباركود (ثابت للأبد)</label>
+        <input type="text" id="newSlotId" placeholder="مثال: menu أو brochure أو catalog" style="direction:ltr">
+
+        <label>IP جهازك على الشبكة</label>
+        <input type="text" id="hostInput" placeholder="مثال: 192.168.1.5 أو localhost" style="direction:ltr">
+
+        <label>البورت</label>
+        <input type="number" id="portInput" value="5000" style="direction:ltr">
+
+        <button class="btn btn-primary" onclick="generateNewQR()">⚡ أنشئ الباركود الآن</button>
+      </div>
+
+      <!-- Upload PDF -->
+      <div class="card">
+        <div class="card-title">
+          <span class="icon icon-pink">📄</span>
+          رفع / تحديث PDF
+        </div>
+
+        <label>اختر الباركود</label>
+        <select class="slot-select" id="uploadSlotSelect">
+          <option value="">— اختر باركود —</option>
+        </select>
+
+        <div class="upload-zone" id="uploadZone">
+          <input type="file" id="pdfInput" accept=".pdf" onchange="handleFileSelect(this)">
+          <div class="upload-icon">📁</div>
+          <p>اسحب الـ PDF هنا أو اضغط للاختيار</p>
+          <div class="file-name" id="selectedFileName"></div>
+        </div>
+
+        <button class="btn btn-success" onclick="uploadPDF()">💾 حفظ وتحديث PDF</button>
+      </div>
+    </div>
+
+    <!-- RIGHT: QR PREVIEW -->
+    <div class="card">
+      <div class="card-title">
+        <span class="icon icon-gold">📷</span>
+        معاينة الباركود
+      </div>
+
+      <div id="qrPreview">
+        <div class="qr-empty">
+          <div class="big-icon">🔲</div>
+          <p>اختر باركود من القائمة أو أنشئ واحد جديد</p>
+        </div>
+      </div>
+
+      <div style="margin-top: 16px;">
+        <label>عرض باركود موجود</label>
+        <select class="slot-select" id="previewSlotSelect" onchange="loadQRPreview(this.value)">
+          <option value="">— اختر للمعاينة —</option>
+        </select>
+      </div>
+    </div>
+
+  </div>
+
+  <!-- SLOTS LIST -->
+  <div class="slots-section">
+    <div class="slots-title">
+      <span>📋 كل الباركودات</span>
+      <button class="btn btn-outline btn-sm" onclick="loadSlots()">🔄 تحديث</button>
+    </div>
+    <div class="slots-grid" id="slotsGrid">
+      <div style="color:var(--muted); text-align:center; padding:30px;">جاري التحميل...</div>
+    </div>
+  </div>
+
+</div>
+
+<!-- TOAST -->
+<div class="toast" id="toast"></div>
+
+<script>
+let slots = [];
+
+async function loadSlots() {
+  const res = await fetch('/slots');
+  slots = await res.json();
+  renderSlots();
+  updateSelects();
+}
+
+function renderSlots() {
+  const grid = document.getElementById('slotsGrid');
+  if (!slots.length) {
+    grid.innerHTML = `<div style="color:var(--muted);text-align:center;padding:40px;border:2px dashed var(--border);border-radius:12px;">
+      <div style="font-size:40px;margin-bottom:10px;opacity:0.3">📭</div>
+      لا يوجد باركودات بعد — أنشئ أول باركود من الأعلى
+    </div>`;
+    return;
+  }
+
+  grid.innerHTML = slots.map(s => `
+    <div class="slot-card" id="slot-${s.id}">
+      <div class="slot-qr-thumb">
+        ${s.has_qr 
+          ? `<img src="/qr/${s.id}.png?t=${Date.now()}" alt="QR">`
+          : `<div style="width:100%;height:100%;display:flex;align-items:center;justify-content:center;color:#444;font-size:20px;">🔲</div>`
+        }
+      </div>
+      <div class="slot-info">
+        <div class="slot-name">${s.id}</div>
+        <div class="slot-file">📄 ${s.filename || 'لم يُرفع PDF بعد'}</div>
+        <div class="slot-updated">${s.updated ? '🕐 آخر تحديث: ' + s.updated : ''}</div>
+      </div>
+      <div style="display:flex;flex-direction:column;gap:6px;align-items:flex-end">
+        <span class="badge ${s.has_pdf ? 'badge-active' : 'badge-empty'}">
+          ${s.has_pdf ? '✅ PDF موجود' : '⚠️ لا يوجد PDF'}
+        </span>
+        <div class="slot-actions">
+          ${s.has_qr ? `<button class="btn btn-outline btn-sm" onclick="downloadQR('${s.id}')">⬇️ تحميل QR</button>` : ''}
+          ${s.has_pdf ? `<a href="/pdf/${s.id}" target="_blank"><button class="btn btn-outline btn-sm">👁️ PDF</button></a>` : ''}
+          <button class="btn btn-danger btn-sm" onclick="deleteSlot('${s.id}')">🗑️</button>
+        </div>
+      </div>
+    </div>
+  `).join('');
+}
+
+function updateSelects() {
+  const uploadSel = document.getElementById('uploadSlotSelect');
+  const previewSel = document.getElementById('previewSlotSelect');
+  const prevUpload = uploadSel.value;
+  const prevPreview = previewSel.value;
+
+  const opts = `<option value="">— اختر باركود —</option>` + 
+    slots.map(s => `<option value="${s.id}">${s.id}</option>`).join('');
+  
+  uploadSel.innerHTML = opts;
+  previewSel.innerHTML = opts;
+
+  if (prevUpload) uploadSel.value = prevUpload;
+  if (prevPreview) previewSel.value = prevPreview;
+}
+
+async function generateNewQR() {
+  const slotId = document.getElementById('newSlotId').value.trim().replace(/\s+/g, '_');
+  const host = document.getElementById('hostInput').value.trim() || 'localhost';
+  const port = document.getElementById('portInput').value || 5000;
+
+  if (!slotId) return showToast('❌ أدخل اسماً للباركود', 'error');
+
+  const res = await fetch('/generate_qr', {
+    method: 'POST',
+    headers: {'Content-Type':'application/json'},
+    body: JSON.stringify({ slot_id: slotId, host, port })
+  });
+  const data = await res.json();
+  if (data.success) {
+    showToast(`✅ تم إنشاء الباركود: ${slotId}`, 'success');
+    await loadSlots();
+    loadQRPreview(slotId);
+    document.getElementById('previewSlotSelect').value = slotId;
+    document.getElementById('uploadSlotSelect').value = slotId;
+  }
+}
+
+function handleFileSelect(input) {
+  const name = input.files[0]?.name || '';
+  document.getElementById('selectedFileName').textContent = name ? `✓ ${name}` : '';
+}
+
+async function uploadPDF() {
+  const slotId = document.getElementById('uploadSlotSelect').value;
+  const file = document.getElementById('pdfInput').files[0];
+
+  if (!slotId) return showToast('❌ اختر باركود أولاً', 'error');
+  if (!file) return showToast('❌ اختر ملف PDF', 'error');
+
+  const fd = new FormData();
+  fd.append('pdf', file);
+  fd.append('slot_id', slotId);
+
+  const res = await fetch('/upload', { method: 'POST', body: fd });
+  const data = await res.json();
+  if (data.success) {
+    showToast(`✅ تم تحديث PDF للباركود: ${slotId}`, 'success');
+    document.getElementById('pdfInput').value = '';
+    document.getElementById('selectedFileName').textContent = '';
+    await loadSlots();
+    loadQRPreview(slotId);
+  } else {
+    showToast('❌ ' + (data.error || 'خطأ'), 'error');
+  }
+}
+
+function loadQRPreview(slotId) {
+  const slot = slots.find(s => s.id === slotId);
+  const preview = document.getElementById('qrPreview');
+
+  if (!slot || !slot.has_qr) {
+    preview.innerHTML = `<div class="qr-empty"><div class="big-icon">🔲</div><p>لا يوجد باركود بعد</p></div>`;
+    return;
+  }
+
+  preview.innerHTML = `
+    <div class="qr-display">
+      <div class="qr-frame">
+        <img src="/qr/${slotId}.png?t=${Date.now()}" alt="QR Code">
+        <div class="qr-badge">ثابت دائماً ✓</div>
+      </div>
+      <div class="qr-url">${slot.qr_url || ''}</div>
+      <div style="display:flex;gap:10px;justify-content:center">
+        <button class="btn btn-gold btn-sm" onclick="downloadQR('${slotId}')">⬇️ تحميل الباركود</button>
+        ${slot.has_pdf ? `<a href="/pdf/${slotId}" target="_blank"><button class="btn btn-outline btn-sm">👁️ عرض PDF</button></a>` : ''}
+      </div>
+      <p style="font-size:12px;color:var(--muted);margin-top:14px;line-height:1.7">
+        🔒 هذا الشكل ثابت — حتى لو غيّرت الـ PDF مئة مرة
+      </p>
+    </div>
+  `;
+}
+
+function downloadQR(slotId) {
+  const a = document.createElement('a');
+  a.href = `/qr/${slotId}.png`;
+  a.download = `QR_${slotId}.png`;
+  a.click();
+}
+
+async function deleteSlot(slotId) {
+  if (!confirm(`هل تريد حذف الباركود "${slotId}"؟`)) return;
+  await fetch(`/delete/${slotId}`, { method: 'DELETE' });
+  showToast(`🗑️ تم حذف ${slotId}`, 'success');
+  await loadSlots();
+}
+
+let toastTimer;
+function showToast(msg, type = 'success') {
+  const t = document.getElementById('toast');
+  t.textContent = msg;
+  t.className = `toast ${type} show`;
+  clearTimeout(toastTimer);
+  toastTimer = setTimeout(() => t.classList.remove('show'), 3000);
+}
+
+// Drag and drop
+const zone = document.getElementById('uploadZone');
+zone.addEventListener('dragover', e => { e.preventDefault(); zone.classList.add('drag'); });
+zone.addEventListener('dragleave', () => zone.classList.remove('drag'));
+zone.addEventListener('drop', e => {
+  e.preventDefault();
+  zone.classList.remove('drag');
+  const f = e.dataTransfer.files[0];
+  if (f?.name.endsWith('.pdf')) {
+    document.getElementById('pdfInput').files;
+    const dt = new DataTransfer();
+    dt.items.add(f);
+    document.getElementById('pdfInput').files = dt.files;
+    handleFileSelect(document.getElementById('pdfInput'));
+  }
+});
+
+// Try to detect local IP hint
+fetch('https://api.ipify.org?format=json').catch(() => {});
+document.getElementById('hostInput').placeholder = 'مثال: 192.168.1.5 أو localhost';
+
+loadSlots();
+</script>
+</body>
+</html>
