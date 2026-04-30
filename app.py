@@ -1,5 +1,5 @@
-from flask import Flask, request, send_file, jsonify, render_template, redirect
-import os, json, shutil
+from flask import Flask, request, send_file, jsonify, render_template
+import os, json
 from datetime import datetime
 
 app = Flask(__name__)
@@ -31,31 +31,25 @@ def index():
 def upload():
     if "pdf" not in request.files:
         return jsonify({"error": "لا يوجد ملف"}), 400
-    
     file = request.files["pdf"]
     slot_id = request.form.get("slot_id", "slot_1")
-    
     if not file.filename.endswith(".pdf"):
         return jsonify({"error": "يجب أن يكون الملف PDF"}), 400
-
-    filename = f"{slot_id}.pdf"
-    filepath = os.path.join(UPLOAD_DIR, filename)
+    filepath = os.path.join(UPLOAD_DIR, f"{slot_id}.pdf")
     file.save(filepath)
-
     config = load_config()
     if slot_id not in config:
         config[slot_id] = {}
     config[slot_id]["filename"] = file.filename
     config[slot_id]["updated"] = datetime.now().strftime("%Y-%m-%d %H:%M:%S")
     save_config(config)
-
     return jsonify({"success": True, "slot_id": slot_id, "filename": file.filename})
 
 @app.route("/pdf/<slot_id>")
 def serve_pdf(slot_id):
     filepath = os.path.join(UPLOAD_DIR, f"{slot_id}.pdf")
     if not os.path.exists(filepath):
-        return "لا يوجد ملف PDF لهذا الباركود بعد", 404
+        return "لا يوجد ملف PDF", 404
     return send_file(filepath, mimetype="application/pdf")
 
 @app.route("/qr/<slot_id>.png")
@@ -68,36 +62,23 @@ def serve_qr(slot_id):
 @app.route("/generate_qr", methods=["POST"])
 def generate_qr():
     import qrcode
-    from PIL import Image
-    
     data = request.json
     slot_id = data.get("slot_id", "slot_1")
     host = data.get("host", "localhost")
     port = data.get("port", 5000)
-    
     url = f"http://{host}:{port}/pdf/{slot_id}"
-    
-    qr = qrcode.QRCode(
-        version=1,
-        error_correction=qrcode.constants.ERROR_CORRECT_H,
-        box_size=12,
-        border=3,
-    )
+    qr = qrcode.QRCode(version=1, error_correction=qrcode.constants.ERROR_CORRECT_H, box_size=12, border=3)
     qr.add_data(url)
     qr.make(fit=True)
-    
     img = qr.make_image(fill_color="#1a1a2e", back_color="white")
-    
     qr_path = os.path.join(STATIC_DIR, f"{slot_id}_qr.png")
     img.save(qr_path)
-    
     config = load_config()
     if slot_id not in config:
         config[slot_id] = {}
     config[slot_id]["qr_url"] = url
     config[slot_id]["qr_generated"] = datetime.now().strftime("%Y-%m-%d %H:%M:%S")
     save_config(config)
-    
     return jsonify({"success": True, "url": url, "qr_path": f"/qr/{slot_id}.png"})
 
 @app.route("/slots")
@@ -107,14 +88,7 @@ def get_slots():
     for slot_id, info in config.items():
         has_pdf = os.path.exists(os.path.join(UPLOAD_DIR, f"{slot_id}.pdf"))
         has_qr = os.path.exists(os.path.join(STATIC_DIR, f"{slot_id}_qr.png"))
-        slots.append({
-            "id": slot_id,
-            "filename": info.get("filename", "—"),
-            "updated": info.get("updated", "—"),
-            "qr_url": info.get("qr_url", ""),
-            "has_pdf": has_pdf,
-            "has_qr": has_qr,
-        })
+        slots.append({"id": slot_id, "filename": info.get("filename", "—"), "updated": info.get("updated", "—"), "qr_url": info.get("qr_url", ""), "has_pdf": has_pdf, "has_qr": has_qr})
     return jsonify(slots)
 
 @app.route("/delete/<slot_id>", methods=["DELETE"])
@@ -129,5 +103,6 @@ def delete_slot(slot_id):
     return jsonify({"success": True})
 
 if __name__ == "__main__":
-    print("\n✅ QR-PDF System يعمل على: http://localhost:5000\n")
-    app.run(debug=False, host="0.0.0.0", port=int(os.environ.get("PORT", 5000)))
+    port = int(os.environ.get("PORT", 8080))
+    print(f"\n✅ QR-PDF System يعمل على port {port}\n")
+    app.run(host="0.0.0.0", port=port)
